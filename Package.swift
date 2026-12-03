@@ -38,7 +38,10 @@ let package = Package(
     targets: [
         .target(
             name: "Diagnostic",
-            dependencies: [.product(name: "Source", package: "source")]
+            dependencies: [
+                .product(name: "Source", package: "source"),
+                .product(name: "Text", package: "text"),
+            ]
         ),
         .target(
             name: "Diagnostic Standard Library Integration",
