@@ -36,3 +36,13 @@ extension Diagnostic.Located {
         Diagnostic.Located<NewE>(transform(error), at: offset)
     }
 }
+
+extension Diagnostic.Located {
+
+    public func formatted(
+        in source: Diagnostic.File,
+        style: Diagnostic.Style = .expanded()
+    ) -> String {
+        Diagnostic.format(self, at: offset, in: source, style: style)
+    }
+}

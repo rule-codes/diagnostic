@@ -1,3 +1,6 @@
+public import Source
+public import Text
+
 extension Diagnostic {
     public struct File: Sendable {
 
@@ -30,5 +33,71 @@ extension Diagnostic {
             }
             self.lineStarts = starts
         }
+    }
+}
+
+extension Diagnostic.File {
+
+    public func location(at offset: Text.Position) -> Source.Location {
+        let rawOffset = Int(bitPattern: offset)
+        let targetIndex = content.utf8.index(
+            content.utf8.startIndex,
+            offsetBy: min(rawOffset, content.utf8.count)
+        )
+
+        var lo = 0
+        var hi = lineStarts.index(before: lineStarts.endIndex)
+
+        while lo < hi {
+            let mid = (lo + hi + 1) / 2
+            if lineStarts[mid] <= targetIndex {
+                lo = mid
+            } else {
+                hi = mid - 1
+            }
+        }
+
+        let lineNumber = lo + 1
+        let lineStart = lineStarts[lo]
+
+        let column = content.utf8.distance(from: lineStart, to: targetIndex) + 1
+
+        return Source.Location(
+            fileID: filename ?? "",
+            line: lineNumber,
+            column: column
+        )
+    }
+
+    public func line(_ number: Text.Line.Number) -> String? {
+        guard number.underlying >= 1 && number.underlying <= UInt(lineStarts.count) else {
+            return nil
+        }
+
+        let idx = Int(number.underlying - 1)
+        let start = lineStarts[idx]
+        let end: String.Index
+
+        end =
+            if idx + 1 < lineStarts.count {
+
+                content.index(before: lineStarts[idx + 1])
+            } else if content.utf8.last == 0x0A {
+                content.index(before: content.endIndex)
+            } else {
+                content.endIndex
+            }
+
+        if start >= end {
+            return ""
+        }
+
+        return String(content[start..<end])
+    }
+
+    @_disfavoredOverload
+    @available(*, deprecated, message: "rewrite: line(Text.Line.Number(exactly: $0) ?? 0)")
+    public func line(_ lineNumber: Int) -> String? {
+        line(Text.Line.Number(exactly: lineNumber) ?? 0)
     }
 }

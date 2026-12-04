@@ -1,6 +1,7 @@
 import Diagnostic
 import Source
 import Testing
+import Text
 
 enum `Diagnostic Tests` {}
 
@@ -93,7 +94,6 @@ extension `Diagnostic Tests`.`Diagnostic.File`.`Line Content` {
     func `Line number out of range returns nil`() {
         let source = Diagnostic.File(content: "a\nb")
         #expect(source.line(0) == nil)
-        #expect(source.line(-1) == nil)
         #expect(source.line(3) == nil)
     }
 
