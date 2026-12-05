@@ -20,6 +20,10 @@ let package = Package(
             name: "Diagnostic Standard Library Integration",
             targets: ["Diagnostic Standard Library Integration"]
         ),
+        .library(
+            name: "Diagnostic Test Support",
+            targets: ["Diagnostic Test Support"]
+        ),
     ],
     dependencies: [
         .package(
@@ -47,10 +51,15 @@ let package = Package(
                 .product(name: "Source Standard Library Integration", package: "source"),
             ]
         ),
+        .target(
+            name: "Diagnostic Test Support",
+            path: "Tests/Diagnostic Test Support"
+        ),
         .testTarget(
             name: "Diagnostic Tests",
             dependencies: [
                 .target(name: "Diagnostic"),
+                .target(name: "Diagnostic Test Support"),
                 .product(name: "Source", package: "source"),
                 .product(name: "Text", package: "text"),
             ]
