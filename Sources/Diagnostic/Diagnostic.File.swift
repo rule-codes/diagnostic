@@ -62,11 +62,7 @@ extension Diagnostic.File {
 
         let column = content.utf8.distance(from: lineStart, to: targetIndex) + 1
 
-        return Source.Location(
-            fileID: filename ?? "",
-            line: lineNumber,
-            column: column
-        )
+        return Source.Location.init(fileID: filename ?? "", line: Text.Line.Number(UInt(lineNumber)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
     }
 
     public func line(_ number: Text.Line.Number) -> String? {

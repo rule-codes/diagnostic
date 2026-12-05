@@ -24,8 +24,8 @@ extension `Diagnostic.Parser Tests`.Test.Unit {
         #expect(record.severity == .error)
         #expect(record.identifier == "swift_build_diagnostic")
         #expect(record.message == "cannot find 'foo' in scope")
-        #expect(record.location.fileID == "/path/to/File.swift")
-        #expect(record.location.filePath == "/path/to/File.swift")
+        #expect(record.location.file.id == "/path/to/File.swift")
+        #expect(record.location.file.path == "/path/to/File.swift")
         #expect(record.location.line.underlying == 12)
     }
 

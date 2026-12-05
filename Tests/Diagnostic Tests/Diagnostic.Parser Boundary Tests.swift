@@ -36,7 +36,7 @@ extension `Diagnostic.Parser Tests`.Test.`Edge Case` {
     func `a Windows drive-letter path keeps its line and column`() {
         let records = Diagnostic.Parser.parse(stderr: #"C:\src\a.swift:3:4: error: bad"#)
         #expect(records.count == 1)
-        #expect(records.first?.location.filePath == #"C:\src\a.swift"#)
+        #expect(records.first?.location.file.path == #"C:\src\a.swift"#)
         #expect(records.first?.location.line.underlying == 3)
         #expect(records.first?.location.column.underlying == 4)
         #expect(records.first?.message == "bad")
