@@ -5,14 +5,35 @@ public enum Diagnostic {}
 
 extension Diagnostic {
 
-    public static func format<E: Swift.Error>(
-        _ error: E,
+    #if hasFeature(Embedded)
+        /// Embedded Swift cannot describe an arbitrary value, so there the error describes itself.
+        public static func format<E: Swift.Error & CustomStringConvertible>(
+            _ error: E,
+            at offset: Text.Position,
+            in source: File,
+            style: Style = .expanded()
+        ) -> String {
+            format(message: error.description, at: offset, in: source, style: style)
+        }
+    #else
+        public static func format<E: Swift.Error>(
+            _ error: E,
+            at offset: Text.Position,
+            in source: File,
+            style: Style = .expanded()
+        ) -> String {
+            format(message: String(describing: error), at: offset, in: source, style: style)
+        }
+    #endif
+
+    @usableFromInline
+    static func format(
+        message errorMessage: String,
         at offset: Text.Position,
         in source: File,
-        style: Style = .expanded()
+        style: Style
     ) -> String {
         let location = source.location(at: offset)
-        let errorMessage = String(describing: error)
 
         switch style {
         case .compact:
