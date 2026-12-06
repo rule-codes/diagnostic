@@ -62,7 +62,7 @@ extension Diagnostic.File {
 
         let column = content.utf8.distance(from: lineStart, to: targetIndex) + 1
 
-        return Source.Location.init(fileID: filename ?? "", line: Text.Line.Number(UInt(lineNumber)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
+        return Source.Location(fileID: filename ?? "", line: Text.Line.Number(UInt(lineNumber)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
     }
 
     public func line(_ number: Text.Line.Number) -> String? {
@@ -89,11 +89,5 @@ extension Diagnostic.File {
         }
 
         return String(content[start..<end])
-    }
-
-    @_disfavoredOverload
-    @available(*, deprecated, message: "rewrite: line(Text.Line.Number(exactly: $0) ?? 0)")
-    public func line(_ lineNumber: Int) -> String? {
-        line(Text.Line.Number(exactly: lineNumber) ?? 0)
     }
 }

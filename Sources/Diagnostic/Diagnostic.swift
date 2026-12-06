@@ -103,8 +103,8 @@ extension Diagnostic {
         let startLine = max(1, lineInt - contextLines)
         let endLine = min(source.lineStarts.count, lineInt + contextLines)
 
-        (startLine...endLine).forEach { lineNum in
-            guard let lineContent = source.line(Text.Line.Number(UInt(lineNum))) else { return }
+        for lineNum in (startLine...endLine) {
+            guard let lineContent = source.line(Text.Line.Number(UInt(lineNum))) else { continue }
 
             let lineNumStr = padLeft(String(lineNum), toLength: 3)
 
@@ -174,8 +174,8 @@ extension Diagnostic {
         let startLine = max(1, lineInt - 3)
         let endLine = min(source.lineStarts.count, lineInt + 3)
 
-        (startLine...endLine).forEach { lineNum in
-            guard let lineContent = source.line(Text.Line.Number(UInt(lineNum))) else { return }
+        for lineNum in (startLine...endLine) {
+            guard let lineContent = source.line(Text.Line.Number(UInt(lineNum))) else { continue }
 
             let marker = lineNum == lineInt ? ">>>" : "   "
             lines.append("\(marker) \(lineNum): \(lineContent)")

@@ -20,7 +20,7 @@ extension Diagnostic.Parser.Line {
         let message = parts[4].trimmingPrefixWhitespace()
         guard let severity = severity(forKeyword: severityString) else { return nil }
         return Diagnostic.Record(
-            location: Source.Location.init(fileID: path, filePath: path, line: Text.Line.Number(UInt(lineNumber)), column: Text.Line.Column(_unchecked: Cardinal(UInt(columnNumber)))),
+            location: Source.Location(fileID: path, filePath: path, line: Text.Line.Number(UInt(lineNumber)), column: Text.Line.Column(_unchecked: Cardinal(UInt(columnNumber)))),
             severity: severity,
             identifier: "swift_build_diagnostic",
             message: message
