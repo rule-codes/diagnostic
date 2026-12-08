@@ -1,8 +1,0 @@
-description: "Structured diagnostic findings with typed source location, ordered severity, and stable identifiers for linters and build-graph checkers in Swift."
-topics:
-  - primitives
-  - diagnostic
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
