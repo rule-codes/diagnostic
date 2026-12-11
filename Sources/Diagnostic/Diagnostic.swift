@@ -6,7 +6,6 @@ public enum Diagnostic {}
 extension Diagnostic {
 
     #if hasFeature(Embedded)
-        /// Embedded Swift cannot describe an arbitrary value, so there the error describes itself.
         public static func format<E: Swift.Error & CustomStringConvertible>(
             _ error: E,
             at offset: Text.Position,
