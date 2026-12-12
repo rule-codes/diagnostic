@@ -19,8 +19,10 @@ extension Diagnostic {
             self.content = content
             self.filename = filename
 
-            var starts: [String.Index] = [content.startIndex]
             let utf8 = content.utf8
+            var starts: [String.Index] = []
+            starts.reserveCapacity(utf8.count(where: { $0 == 0x0A }) + 1)
+            starts.append(content.startIndex)
             var pos = utf8.startIndex
             while pos < utf8.endIndex {
                 if utf8[pos] == 0x0A {
