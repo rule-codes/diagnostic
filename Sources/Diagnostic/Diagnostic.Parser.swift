@@ -9,14 +9,18 @@ extension Diagnostic.Parser {
     public static func parse(stderr text: Swift::String) -> [Diagnostic.Record] {
 
         var records: [Diagnostic.Record] = []
-        for byteLine in text.utf8.split(separator: 0x0A, omittingEmptySubsequences: true) {
-            var byteLine = byteLine
-            if byteLine.last == 0x0D {
-                byteLine.removeLast()
+        let utf8 = text.utf8
+        var start = utf8.startIndex
+        while start < utf8.endIndex {
+            let newline = utf8[start...].firstIndex(of: 0x0A) ?? utf8.endIndex
+            var end = newline
+            if end > start, utf8[utf8.index(before: end)] == 0x0D {
+                end = utf8.index(before: end)
             }
-            guard let record = Line.parse(Swift::String(decoding: byteLine, as: Swift::UTF8.self))
-            else { continue }
-            records.append(record)
+            if start < newline, let record = Line.parse(text[start..<end]) {
+                records.append(record)
+            }
+            start = newline < utf8.endIndex ? utf8.index(after: newline) : newline
         }
         return records
     }
