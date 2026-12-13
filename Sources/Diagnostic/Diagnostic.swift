@@ -35,7 +35,7 @@ extension Diagnostic {
         let location = source.location(at: offset)
 
         switch style {
-        case .compact:
+        case .compacted:
             return formatCompact(error: errorMessage, location: location, source: source)
 
         case .expanded(let contextLines):

@@ -35,7 +35,7 @@ struct `Diagnostic.Located Tests` {
     }
 
     @Test(arguments: [
-        Diagnostic.Style.compact,
+        Diagnostic.Style.compacted,
         Diagnostic.Style.expanded(),
         Diagnostic.Style.caret,
         Diagnostic.Style.rich,

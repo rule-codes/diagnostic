@@ -1,7 +1,7 @@
 extension Diagnostic {
     public enum Style: Sendable {
 
-        case compact
+        case compacted
 
         case expanded(contextLines: Int = 2)
 
