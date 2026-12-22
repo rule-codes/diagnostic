@@ -89,3 +89,6 @@ extension Diagnostic.File {
         return String(content[start..<end])
     }
 }
+
+extension Diagnostic.File: Swift.Equatable {}
+extension Diagnostic.File: Swift.Hashable {}

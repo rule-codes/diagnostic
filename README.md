@@ -10,12 +10,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/diagnostic", branch: "main")`
 - `.product(name: "Diagnostic", package: "diagnostic")`
-- `.product(name: "Diagnostic Standard Library Integration", package: "diagnostic")`
 
 ## Products
 
 - `Diagnostic` (library)
-- `Diagnostic Standard Library Integration` (library)
 
 ## Platforms
 

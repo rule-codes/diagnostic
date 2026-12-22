@@ -26,3 +26,7 @@ extension Diagnostic.Severity.Wire {
         }
     }
 }
+
+extension Diagnostic.Severity.Wire: Swift.Sendable {}
+extension Diagnostic.Severity.Wire: Swift.Equatable {}
+extension Diagnostic.Severity.Wire: Swift.Hashable {}

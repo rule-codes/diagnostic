@@ -41,4 +41,12 @@ extension `Diagnostic.Parser Tests`.Test.`Edge Case` {
         #expect(records.first?.location.column.underlying == 4)
         #expect(records.first?.message == "bad")
     }
+
+    @Test
+    func `a drive-letter path with forward slashes keeps its line and column`() {
+        let records = Diagnostic.Parser.parse(stderr: "C:/src/a.swift:3:4: error: bad")
+        #expect(records.map(\.location.file.path) == ["C:/src/a.swift"])
+        #expect(records.map(\.location.line.underlying) == [3])
+        #expect(records.map(\.location.column.underlying) == [4])
+    }
 }

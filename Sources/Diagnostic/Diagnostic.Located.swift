@@ -2,7 +2,7 @@ public import Text
 
 extension Diagnostic {
 
-    public struct Located<E: Swift.Error>: Swift.Error, Sendable {
+    public struct Located<E: Swift.Error>: Swift.Error {
 
         public let error: E
 

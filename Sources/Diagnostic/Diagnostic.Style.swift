@@ -10,3 +10,6 @@ extension Diagnostic {
         case rich
     }
 }
+
+extension Diagnostic.Style: Swift.Equatable {}
+extension Diagnostic.Style: Swift.Hashable {}
