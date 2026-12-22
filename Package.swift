@@ -19,6 +19,10 @@ let package = Package(
     ],
     dependencies: [
         .package(
+            url: "https://github.com/rule-codes/path",
+            branch: "main"
+        ),
+        .package(
             url: "https://github.com/rule-codes/source",
             branch: "main"
         ),
@@ -31,6 +35,7 @@ let package = Package(
         .target(
             name: "Diagnostic",
             dependencies: [
+                .product(name: "Path", package: "path"),
                 .product(name: "Source", package: "source"),
                 .product(name: "Text", package: "text"),
             ]

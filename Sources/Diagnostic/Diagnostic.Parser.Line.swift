@@ -1,3 +1,4 @@
+internal import Path
 internal import Source
 
 extension Diagnostic.Parser {
@@ -32,11 +33,19 @@ extension Diagnostic.Parser.Line {
         let path = Swift::String(line[line.startIndex..<positions.0])
         let message = Swift::String(line[line.index(after: positions.3)...].trimmingPrefixWhitespace())
         return Diagnostic.Record(
-            location: Source.Location(fileID: path, filePath: path, line: Text.Line.Number(UInt(lineNumber)), column: Text.Line.Column(_unchecked: Cardinal(UInt(columnNumber)))),
+            location: Source.Location(fileID: path, filePath: filePath(path), line: Text.Line.Number(UInt(lineNumber)), column: Text.Line.Column(_unchecked: Cardinal(UInt(columnNumber)))),
             severity: severity,
             identifier: "swift_build_diagnostic",
             message: message
         )
+    }
+
+    private static func filePath(_ text: Swift::String) -> Path? {
+        do throws(Path.Error) {
+            return try Path(validating: text)
+        } catch {
+            return nil
+        }
     }
 
     internal static func driveLength(of line: Swift::Substring) -> Int {
