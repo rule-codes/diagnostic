@@ -103,3 +103,14 @@ extension `Diagnostic.Record Tests`.Test.Unit {
         #expect(record.description == "Module/File.swift:42:7: warning: r1: msg")
     }
 }
+
+extension `Diagnostic.Record Tests`.Test.Unit {
+    @Test
+    func `Description writes each severity by its wire token`() {
+        let location = Source.Location(fileID: "a.swift", line: 2, column: 9)
+        let records = Diagnostic.Severity.allCases.map {
+            Diagnostic.Record(location: location, severity: $0, identifier: "rule", message: "message").description
+        }
+        #expect(records == ["error", "warning", "note", "remark"].map { "a.swift:2:9: \($0): rule: message" })
+    }
+}

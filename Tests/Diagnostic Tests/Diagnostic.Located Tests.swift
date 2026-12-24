@@ -61,4 +61,11 @@ struct `Diagnostic.Located Tests` {
         #expect(location.column == 6)
     }
 
+    @Test
+    func `a located error is written with its offset`() {
+        let located = Diagnostic.Located(Failure.expectedEnd(remaining: 3), at: position(18))
+        let source = Diagnostic.File(content: "let x = 1\nlet y = ?\n")
+        #expect(located.description == "at offset 18: expectedEnd(remaining: 3)")
+        #expect(located.formatted(in: source, style: .compacted) == "error at 2:9: at offset 18: expectedEnd(remaining: 3)")
+    }
 }

@@ -64,6 +64,10 @@ extension Diagnostic.File {
     }
 
     public func line(_ number: Text.Line.Number) -> String? {
+        content(of: number).map { String($0) }
+    }
+
+    func content(of number: Text.Line.Number) -> Substring? {
         guard number.underlying >= 1 && number.underlying <= UInt(lineStarts.count) else {
             return nil
         }
@@ -83,10 +87,16 @@ extension Diagnostic.File {
             }
 
         if start >= end {
-            return ""
+            return content[start..<start]
         }
 
-        return String(content[start..<end])
+        return content[start..<end]
+    }
+
+    func capacity(of lines: ClosedRange<Int>) -> Int {
+        lines.reduce(into: 0) { total, line in
+            total += (content(of: Text.Line.Number(UInt(line)))?.utf8.count ?? 0) + 16
+        }
     }
 }
 

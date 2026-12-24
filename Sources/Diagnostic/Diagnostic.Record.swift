@@ -1,4 +1,5 @@
 public import Source
+public import Text
 
 extension Diagnostic {
 
@@ -42,6 +43,20 @@ extension Diagnostic.Record: CustomStringConvertible {
 
     @inlinable
     public var description: Swift::String {
-        "\(location): \(severity): \(identifier): \(message)"
+        let file = location.file.id
+        var text = Swift::String()
+        text.reserveCapacity(file.utf8.count + identifier.utf8.count + message.utf8.count + 64)
+        text += file
+        text += ":"
+        text += "\(location.line)"
+        text += ":"
+        text += "\(location.column)"
+        text += ": "
+        text += severity.wire.token
+        text += ": "
+        text += identifier
+        text += ": "
+        text += message
+        return text
     }
 }

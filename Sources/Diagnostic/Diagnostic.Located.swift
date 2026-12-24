@@ -23,7 +23,11 @@ extension Diagnostic.Located: Hashable where E: Hashable {}
 extension Diagnostic.Located: CustomStringConvertible {
 
     public var description: String {
-        "at offset \(offset): \(error)"
+        let message = self.message
+        var text = String()
+        text.reserveCapacity(message.capacity)
+        message.append(to: &text)
+        return text
     }
 }
 
@@ -43,6 +47,13 @@ extension Diagnostic.Located {
         in source: Diagnostic.File,
         style: Diagnostic.Style = .expanded()
     ) -> String {
-        Diagnostic.format(self, at: offset, in: source, style: style)
+        Diagnostic.format(message, at: offset, in: source, style: style)
+    }
+}
+
+extension Diagnostic.Located {
+
+    private var message: Diagnostic.Message {
+        Diagnostic.Message(offset: offset, reason: "\(error)")
     }
 }

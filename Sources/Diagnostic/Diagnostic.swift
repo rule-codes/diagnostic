@@ -12,7 +12,7 @@ extension Diagnostic {
             in source: File,
             style: Style = .expanded()
         ) -> String {
-            format(message: error.description, at: offset, in: source, style: style)
+            format(Message(reason: error.description), at: offset, in: source, style: style)
         }
     #else
         public static func format<E: Swift.Error>(
@@ -21,13 +21,12 @@ extension Diagnostic {
             in source: File,
             style: Style = .expanded()
         ) -> String {
-            format(message: String(describing: error), at: offset, in: source, style: style)
+            format(Message(reason: String(describing: error)), at: offset, in: source, style: style)
         }
     #endif
 
-    @usableFromInline
     static func format(
-        message errorMessage: String,
+        _ message: Message,
         at offset: Text.Position,
         in source: File,
         style: Style
@@ -36,164 +35,181 @@ extension Diagnostic {
 
         switch style {
         case .compacted:
-            return formatCompact(error: errorMessage, location: location, source: source)
+            return formatCompact(message, location: location, source: source)
 
         case .expanded(let contextLines):
-            return formatExpanded(
-                error: errorMessage,
-                location: location,
-                source: source,
-                contextLines: contextLines
-            )
+            return formatExpanded(message, location: location, source: source, contextLines: contextLines)
 
         case .caret:
-            return formatCaret(error: errorMessage, location: location, source: source)
+            return formatCaret(message, location: location, source: source)
 
         case .rich:
-            return formatRich(
-                error: errorMessage,
-                location: location,
-                offset: offset,
-                source: source
-            )
+            return formatRich(message, location: location, offset: offset, source: source)
         }
     }
 
-    @usableFromInline
-    static func padLeft(_ string: String, toLength length: Int) -> String {
-        if string.count >= length {
-            return string
-        }
-        return String(repeating: " ", count: length - string.count) + string
-    }
-
-    @usableFromInline
-    static func formatCompact(
-        error: String,
+    private static func formatCompact(
+        _ message: Message,
         location: Source.Location,
         source: File
     ) -> String {
-        guard let filename = source.filename else {
-            return "error at \(location.line):\(location.column): \(error)"
+        var text = String()
+        text.reserveCapacity((source.filename?.utf8.count ?? 0) + message.capacity + 64)
+
+        if let filename = source.filename {
+            text += filename
+            text += ":"
+            text += "\(location.line)"
+            text += ":"
+            text += "\(location.column)"
+            text += ": error: "
+        } else {
+            text += "error at "
+            text += "\(location.line)"
+            text += ":"
+            text += "\(location.column)"
+            text += ": "
         }
-        return "\(filename):\(location.line):\(location.column): error: \(error)"
+        message.append(to: &text)
+        return text
     }
 
-    @usableFromInline
-    static func formatExpanded(
-        error: String,
+    private static func formatExpanded(
+        _ message: Message,
         location: Source.Location,
         source: File,
         contextLines: Int
     ) -> String {
-
         let lineInt: Int = Int(location.line.underlying)
-        var lines: [String] = []
-
-        if let filename = source.filename {
-            lines.append("error: \(error)")
-            lines.append("  --> \(filename):\(location.line):\(location.column)")
-        } else {
-            lines.append("error: \(error)")
-            lines.append("  --> line \(location.line), column \(location.column)")
-        }
-        lines.append("   |")
-
+        let columnInt = Int(bitPattern: location.column)
         let startLine = max(1, lineInt - contextLines)
         let endLine = min(source.lineStarts.count, lineInt + contextLines)
 
-        for lineNum in (startLine...endLine) {
-            guard let lineContent = source.line(Text.Line.Number(UInt(lineNum))) else { continue }
+        var text = String()
+        text.reserveCapacity(
+            source.capacity(of: startLine...endLine) + (source.filename?.utf8.count ?? 0)
+                + message.capacity + columnInt + 96
+        )
 
-            let lineNumStr = padLeft(String(lineNum), toLength: 3)
+        text += "error: "
+        message.append(to: &text)
+        if let filename = source.filename {
+            text += "\n  --> "
+            text += filename
+            text += ":"
+            text += "\(location.line)"
+            text += ":"
+            text += "\(location.column)"
+        } else {
+            text += "\n  --> line "
+            text += "\(location.line)"
+            text += ", column "
+            text += "\(location.column)"
+        }
+        text += "\n   |\n"
+
+        for lineNum in (startLine...endLine) {
+            guard let lineContent = source.content(of: Text.Line.Number(UInt(lineNum))) else { continue }
+
+            let number = "\(lineNum)"
+            text += " "
+            text.appendSpaces(3 - number.utf8.count)
+            text += number
+            text += "| "
+            text += lineContent
+            text += "\n"
 
             if lineNum == lineInt {
-                lines.append(" \(lineNumStr)| \(lineContent)")
-
-                let columnInt = Int(bitPattern: location.column)
-                let spaces = String(repeating: " ", count: columnInt - 1)
-                lines.append("   | \(spaces)^")
-            } else {
-                lines.append(" \(lineNumStr)| \(lineContent)")
+                text += "   | "
+                text.appendSpaces(columnInt - 1)
+                text += "^\n"
             }
         }
 
-        lines.append("   |")
-        return lines.joined(separator: "\n")
+        text += "   |"
+        return text
     }
 
-    @usableFromInline
-    static func formatCaret(
-        error: String,
+    private static func formatCaret(
+        _ message: Message,
         location: Source.Location,
         source: File
     ) -> String {
-
-        guard let lineContent = source.line(location.line) else {
-            return formatCompact(error: error, location: location, source: source)
+        guard let lineContent = source.content(of: location.line) else {
+            return formatCompact(message, location: location, source: source)
         }
 
         let columnInt = Int(bitPattern: location.column)
-        let spaces = String(repeating: " ", count: columnInt - 1)
 
-        return """
-            \(lineContent)
-            \(spaces)^ error: \(error)
-            """
+        var text = String()
+        text.reserveCapacity(lineContent.utf8.count + columnInt + message.capacity + 16)
+        text += lineContent
+        text += "\n"
+        text.appendSpaces(columnInt - 1)
+        text += "^ error: "
+        message.append(to: &text)
+        return text
     }
 
-    @usableFromInline
-    static func formatRich(
-        error: String,
+    private static func formatRich(
+        _ message: Message,
         location: Source.Location,
         offset: Text.Position,
         source: File
     ) -> String {
-
         let lineInt: Int = Int(location.line.underlying)
-        var lines: [String] = []
-
-        lines.append(
-            "================================================================================"
-        )
-        if let filename = source.filename {
-            lines.append("ERROR in \(filename) at line \(location.line), column \(location.column)")
-        } else {
-            lines.append(
-                "ERROR at line \(location.line), column \(location.column), offset \(offset)"
-            )
-        }
-        lines.append(
-            "================================================================================"
-        )
-        lines.append("")
-        lines.append(error)
-        lines.append("")
-
+        let columnInt = Int(bitPattern: location.column)
         let startLine = max(1, lineInt - 3)
         let endLine = min(source.lineStarts.count, lineInt + 3)
+        let rule = "================================================================================"
+
+        var text = String()
+        text.reserveCapacity(
+            source.capacity(of: startLine...endLine) + (source.filename?.utf8.count ?? 0)
+                + message.capacity + columnInt + 3 * rule.utf8.count + 128
+        )
+
+        text += rule
+        if let filename = source.filename {
+            text += "\nERROR in "
+            text += filename
+            text += " at line "
+            text += "\(location.line)"
+            text += ", column "
+            text += "\(location.column)"
+        } else {
+            text += "\nERROR at line "
+            text += "\(location.line)"
+            text += ", column "
+            text += "\(location.column)"
+            text += ", offset "
+            text += "\(offset)"
+        }
+        text += "\n"
+        text += rule
+        text += "\n\n"
+        message.append(to: &text)
+        text += "\n\n"
 
         for lineNum in (startLine...endLine) {
-            guard let lineContent = source.line(Text.Line.Number(UInt(lineNum))) else { continue }
+            guard let lineContent = source.content(of: Text.Line.Number(UInt(lineNum))) else { continue }
 
-            let marker = lineNum == lineInt ? ">>>" : "   "
-            lines.append("\(marker) \(lineNum): \(lineContent)")
+            let number = "\(lineNum)"
+            text += lineNum == lineInt ? ">>> " : "    "
+            text += number
+            text += ": "
+            text += lineContent
+            text += "\n"
 
             if lineNum == lineInt {
-
-                let spaces = String(
-                    repeating: " ",
-                    count: String(lineNum).count + 5 + Int(bitPattern: location.column)
-                )
-                lines.append("\(spaces)^^^")
+                text.appendSpaces(number.utf8.count + 5 + columnInt)
+                text += "^^^\n"
             }
         }
 
-        lines.append("")
-        lines.append(
-            "================================================================================"
-        )
+        text += "\n"
+        text += rule
 
-        return lines.joined(separator: "\n")
+        return text
     }
 }
