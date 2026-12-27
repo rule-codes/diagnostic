@@ -27,6 +27,10 @@ let package = Package(
             branch: "main"
         ),
         .package(
+            url: "https://github.com/rule-codes/standard-library-extensions",
+            branch: "main"
+        ),
+        .package(
             url: "https://github.com/rule-codes/text",
             branch: "main"
         ),
@@ -37,6 +41,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Path", package: "path"),
                 .product(name: "Source", package: "source"),
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "Text", package: "text"),
             ]
         ),

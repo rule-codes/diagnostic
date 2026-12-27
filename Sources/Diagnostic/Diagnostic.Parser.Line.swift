@@ -9,35 +9,33 @@ extension Diagnostic.Parser {
 
 extension Diagnostic.Parser.Line {
 
-    internal static func parse(_ line: Swift::Substring) -> Diagnostic.Record? {
-        let drive = driveLength(of: line)
-        var cursor = line.utf8.index(line.startIndex, offsetBy: drive)
-        var found = 0
-        var positions = (line.endIndex, line.endIndex, line.endIndex, line.endIndex)
-        while found < 4, let colon = line.utf8[cursor...].firstIndex(of: 0x3A) {
-            switch found {
-            case 0: positions.0 = colon
-            case 1: positions.1 = colon
-            case 2: positions.2 = colon
-            default: positions.3 = colon
-            }
-            found += 1
-            cursor = line.utf8.index(after: colon)
-        }
-        guard found == 4 else { return nil }
-        guard let lineNumber = Swift::Int(line[line.index(after: positions.0)..<positions.1]),
-            let columnNumber = Swift::Int(line[line.index(after: positions.1)..<positions.2])
+    internal static func parse(_ line: Swift::Substring.UTF8View) -> Diagnostic.Record? {
+        guard let (_, position) = split(afterDrive(line)),
+            let (lineText, afterLine) = split(position),
+            let (columnText, afterColumn) = split(afterLine),
+            let (keyword, text) = split(afterColumn),
+            let lineNumber = number(lineText),
+            let columnNumber = number(columnText),
+            let severity = severity(forKeyword: Swift::Substring(keyword).trimmingPrefixWhitespace())
         else { return nil }
-        guard let severity = severity(forKeyword: line[line.index(after: positions.2)..<positions.3].trimmingPrefixWhitespace())
-        else { return nil }
-        let path = Swift::String(line[line.startIndex..<positions.0])
-        let message = Swift::String(line[line.index(after: positions.3)...].trimmingPrefixWhitespace())
+        let path = Swift::String(Swift::Substring(line.dropLast(position.count).dropLast()))
+        let message = Swift::String(Swift::Substring(text.last == 0x0D ? text.dropLast() : text).trimmingPrefixWhitespace())
         return Diagnostic.Record(
-            location: Source.Location(fileID: path, filePath: filePath(path), line: Text.Line.Number(UInt(lineNumber)), column: Text.Line.Column(_unchecked: Cardinal(UInt(columnNumber)))),
+            location: Source.Location(fileID: path, filePath: filePath(path), line: Text.Line.Number(lineNumber), column: Text.Line.Column(_unchecked: Cardinal(columnNumber))),
             severity: severity,
             identifier: "swift_build_diagnostic",
             message: message
         )
+    }
+
+    private static func split(_ text: Swift::Substring.UTF8View) -> (head: Swift::Substring.UTF8View, tail: Swift::Substring.UTF8View)? {
+        let head = text.prefix { $0 != 0x3A }
+        guard head.endIndex < text.endIndex else { return nil }
+        return (head, text[text.index(after: head.endIndex)...])
+    }
+
+    private static func number(_ text: Swift::Substring.UTF8View) -> Swift::UInt? {
+        Swift::Int(Swift::Substring(text)).flatMap { Swift::UInt(exactly: $0) }
     }
 
     private static func filePath(_ text: Swift::String) -> Path? {
@@ -48,13 +46,13 @@ extension Diagnostic.Parser.Line {
         }
     }
 
-    internal static func driveLength(of line: Swift::Substring) -> Int {
-        var bytes = line.utf8.makeIterator()
-        guard let letter = bytes.next(), let colon = bytes.next(), let separator = bytes.next() else { return 0 }
-        return ((0x41...0x5A).contains(letter) || (0x61...0x7A).contains(letter))
-            && colon == 0x3A
-            && (separator == 0x5C || separator == 0x2F)
-            ? 2 : 0
+    private static func afterDrive(_ line: Swift::Substring.UTF8View) -> Swift::Substring.UTF8View {
+        var bytes = line.makeIterator()
+        guard let letter = bytes.next(), bytes.next() == 0x3A, let separator = bytes.next(),
+            (0x41...0x5A).contains(letter) || (0x61...0x7A).contains(letter),
+            separator == 0x5C || separator == 0x2F
+        else { return line }
+        return line.dropFirst(2)
     }
 
     internal static func severity(forKeyword keyword: Swift::Substring) -> Diagnostic.Severity? {

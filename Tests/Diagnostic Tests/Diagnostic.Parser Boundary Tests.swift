@@ -49,4 +49,26 @@ extension `Diagnostic.Parser Tests`.Test.`Edge Case` {
         #expect(records.map(\.location.line.underlying) == [3])
         #expect(records.map(\.location.column.underlying) == [4])
     }
+
+    @Test(arguments: ["/a.swift:-1:2: error: nope", "/a.swift:1:-2: error: nope", "/a.swift:1:2", "/a.swift:1:2: error"])
+    func `a line without a position and a message is skipped`(_ line: String) {
+        #expect(Diagnostic.Parser.parse(stderr: line + "\n/b.swift:3:4: note: n").map(\.message) == ["n"])
+    }
+
+    @Test
+    func `a file name that is no path keeps its text and has no path`() {
+        let records = Diagnostic.Parser.parse(stderr: "a\u{0}b.swift:1:2: error: bad")
+        #expect(records.map(\.location.file.id) == ["a\u{0}b.swift"])
+        #expect(records.map(\.location.file.path) == [nil])
+    }
+
+    @Test(arguments: ["c:/a.swift", #"z:\a.swift"#, "Z:/a.swift", "c", "1"])
+    func `a letter, a colon and a slash open a drive, and any other colon ends the file name`(_ file: String) {
+        #expect(Diagnostic.Parser.parse(stderr: file + ":3:4: error: bad").map(\.location.file.id) == [file])
+    }
+
+    @Test
+    func `a digit before a colon and a slash is no drive`() {
+        #expect(Diagnostic.Parser.parse(stderr: "1:/a.swift:3:4: error: bad").isEmpty)
+    }
 }

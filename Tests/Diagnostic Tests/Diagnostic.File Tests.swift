@@ -15,6 +15,8 @@ extension `Diagnostic Tests`.`Diagnostic.File` {
     @Suite struct `Line Starts` {}
 
     @Suite struct `Line Content` {}
+
+    @Suite struct Location {}
 }
 
 extension `Diagnostic Tests`.`Diagnostic.File`.`Line Starts` {
@@ -108,5 +110,28 @@ extension `Diagnostic Tests`.`Diagnostic.File`.`Line Content` {
         #expect(source.line(500) == "line 499")
         #expect(source.line(1000) == "line 999")
         #expect(source.line(1001) == nil)
+    }
+}
+
+extension `Diagnostic Tests`.`Diagnostic.File`.Location {
+    @Test(
+        arguments: [
+            (0, 1, 1), (2, 1, 3), (3, 2, 1), (4, 3, 1), (6, 3, 3), (7, 3, 4),
+        ] as [(Text.Position, Text.Line.Number, Text.Line.Column)]
+    )
+    func `an offset is placed on the line that holds its byte`(_ offset: Text.Position, _ line: Text.Line.Number, _ column: Text.Line.Column) {
+        let source = Diagnostic.File(content: "ab\n\ncd\n", filename: "a.swift")
+        #expect(source.location(at: offset) == Source.Location(fileID: "a.swift", line: line, column: column))
+    }
+
+    @Test(arguments: [8, Text.Position(_unchecked: Ordinal(UInt(Int.max) + 1)), Text.Position(_unchecked: Ordinal(.max))])
+    func `an offset past the end is placed at the end`(_ offset: Text.Position) {
+        let source = Diagnostic.File(content: "ab\n\ncd\n")
+        #expect(source.location(at: offset) == Source.Location(fileID: "", line: 3, column: 4))
+    }
+
+    @Test
+    func `a line number past every line has no text`() {
+        #expect(Diagnostic.File(content: "a\nb").line(Text.Line.Number(.max)) == nil)
     }
 }

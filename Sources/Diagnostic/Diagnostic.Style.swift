@@ -3,7 +3,7 @@ extension Diagnostic {
 
         case compacted
 
-        case expanded(contextLines: Int = 2)
+        case expanded(contextLines: UInt = 2)
 
         case caret
 

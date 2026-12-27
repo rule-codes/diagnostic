@@ -55,6 +55,14 @@ extension `Diagnostic.Record Tests`.Test.Unit {
     }
 
     @Test
+    func `At one location and severity the identifier orders before the message`() {
+        let location = Source.Location(fileID: "A", line: 1, column: 1)
+        let first = Diagnostic.Record(location: location, severity: .error, identifier: "a", message: "z")
+        let second = Diagnostic.Record(location: location, severity: .error, identifier: "b", message: "a")
+        #expect([second, first].sorted() == [first, second])
+    }
+
+    @Test
     func `Same location severity and id with different message orders by message`() {
         let location = Source.Location(fileID: "A", line: 1, column: 1)
         let a = Diagnostic.Record(

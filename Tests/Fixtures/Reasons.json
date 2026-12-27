@@ -1,0 +1,72 @@
+[
+  {
+    "place": "Sources/Diagnostic/Diagnostic.File.swift init unseen",
+    "digest": "8c9ccacfaa637fd0-5c2db015168b5cb5",
+    "claim": "safe",
+    "reason": "The place is reached only where end > start, the condition in the same line. start is at least utf8.startIndex, so end stands past the first byte and has a byte before it.",
+    "writer": 10120
+  },
+  {
+    "place": "Sources/Diagnostic/Diagnostic.File.swift init range",
+    "digest": "93a12f8b7aa492ae-5c2db015168b5cb5",
+    "claim": "safe",
+    "reason": "start never passes end: both begin at utf8.startIndex, end only moves on by one byte, and start is only set to the byte after end, which end takes in the same pass. last is the byte before end, taken only where end > start, and is end itself where the two are equal.",
+    "writer": 10120
+  },
+  {
+    "place": "Sources/Diagnostic/Diagnostic.File.swift init index",
+    "digest": "7cc5891f10937531-5c2db015168b5cb5",
+    "claim": "safe",
+    "reason": "The loop runs while end < utf8.endIndex, so end is the index of a byte. last is end, or the byte before it where end > start, so it is the index of a byte too.",
+    "writer": 10120
+  },
+  {
+    "place": "Sources/Diagnostic/Diagnostic.File.swift init range",
+    "digest": "202b157ef2cd60d7-5c2db015168b5cb5",
+    "claim": "safe",
+    "reason": "start never passes end: both begin at utf8.startIndex, end only moves on by one byte up to utf8.endIndex, and start is only set to the byte after end, which end takes in the same pass.",
+    "writer": 10120
+  },
+  {
+    "place": "Sources/Diagnostic/Diagnostic.File.swift location unseen",
+    "digest": "ea06e653986f3199-026b2f19689febce",
+    "claim": "safe",
+    "reason": "The distance is the smaller of the offset asked and end, which is utf8.count, so it is a number of bytes from 0 to the count of the same view.",
+    "writer": 10120
+  },
+  {
+    "place": "Sources/Diagnostic/Diagnostic.File.swift location index",
+    "digest": "67117c71580f0398-026b2f19689febce",
+    "claim": "safe",
+    "reason": "Both are indices of content.utf8. init(content:filename:) makes each range of lines from indices of the same content, which is a let, and target is made from content.utf8 in this function.",
+    "writer": 10120
+  },
+  {
+    "place": "Sources/Diagnostic/Diagnostic.File.swift location index",
+    "digest": "34ff373462dc0293-026b2f19689febce",
+    "claim": "safe",
+    "reason": "line is at least 1 and at most lines.count: init(content:filename:) always keeps one line or more, the first range starts at the start of the content, and no target lies before that, so the partition point is past the first line.",
+    "writer": 10120
+  },
+  {
+    "place": "Sources/Diagnostic/Diagnostic.File.swift content index",
+    "digest": "104fa56fb18633db-7c9cab96c9232dd7",
+    "claim": "safe",
+    "reason": "Each range of lines is made by init(content:filename:) from indices of the same content, which is a let.",
+    "writer": 10120
+  },
+  {
+    "place": "Sources/Diagnostic/Diagnostic.File.swift content index",
+    "digest": "80e2af0c6aab19d2-7c9cab96c9232dd7",
+    "claim": "safe",
+    "reason": "The number is 1 to lines.count. line(_:) tests it against 1 and last before the call; lines(around:context:) gives only numbers from 1 to last; the other caller, formatCaret, hands over the line of location(at:), which is a line of this file.",
+    "writer": 10120
+  },
+  {
+    "place": "Sources/Diagnostic/Diagnostic.File.swift Diagnostic.File.capacity result",
+    "digest": "f325b0c88df39866",
+    "claim": "unnoticeable",
+    "reason": "The number is only handed to reserveCapacity in formatExpanded and formatRich. With 0 the string grows while it is written and holds the same text: the change costs allocations and changes no result.",
+    "writer": 10120
+  }
+]

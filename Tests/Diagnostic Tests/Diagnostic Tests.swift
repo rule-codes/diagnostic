@@ -45,5 +45,29 @@ extension `Diagnostic Tests` {
                     == "\(Self.rule)\nERROR at line 2, column 9, offset 18\n\(Self.rule)\n\nexpected a value\n\n    1: let x = 1\n>>> 2: let y = ?\n               ^^^\n\n\(Self.rule)"
             )
         }
+
+        private static func excerpt(_ style: Diagnostic.Style, at offset: Text.Position) -> [Substring] {
+            let source = Diagnostic.File(content: "a\nb\nc\nd\ne\nf\ng\nh\ni")
+            return Diagnostic.format(Failure(), at: offset, in: source, style: style).split(separator: "\n")
+        }
+
+        @Test
+        func `expanded stops at the ends of the file, however many lines are asked`() {
+            #expect(Self.excerpt(.expanded(contextLines: 1), at: 8).dropFirst(3) == ["   4| d", "   5| e", "   | ^", "   6| f", "   |"])
+            #expect(Self.excerpt(.expanded(contextLines: .max), at: 2) == Self.excerpt(.expanded(contextLines: 9), at: 2))
+            #expect(Self.excerpt(.expanded(contextLines: .max), at: 16).count == 14)
+        }
+
+        @Test
+        func `rich writes three lines on each side of the position`() {
+            #expect(Self.excerpt(.rich, at: 8).dropFirst(4).dropLast() == ["    2: b", "    3: c", "    4: d", ">>> 5: e", "       ^^^", "    6: f", "    7: g", "    8: h"])
+        }
+
+        @Test
+        func `a line number of more than three digits takes no padding`() {
+            let source = Diagnostic.File(content: String(repeating: "\n", count: 999) + "x")
+            let text = Diagnostic.format(Failure(), at: 999, in: source, style: .expanded(contextLines: 0))
+            #expect(text == "error: expected a value\n  --> line 1000, column 1\n   |\n 1000| x\n   | ^\n   |")
+        }
     }
 }

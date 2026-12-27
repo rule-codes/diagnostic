@@ -54,7 +54,7 @@ extension Diagnostic {
         source: File
     ) -> String {
         var text = String()
-        text.reserveCapacity((source.filename?.utf8.count ?? 0) + message.capacity + 64)
+        text.reserveCapacity((source.filename?.utf8.count ?? 0) &+ message.capacity &+ 64)
 
         if let filename = source.filename {
             text += filename
@@ -78,17 +78,15 @@ extension Diagnostic {
         _ message: Message,
         location: Source.Location,
         source: File,
-        contextLines: Int
+        contextLines: UInt
     ) -> String {
-        let lineInt: Int = Int(location.line.underlying)
         let columnInt = Int(bitPattern: location.column)
-        let startLine = max(1, lineInt - contextLines)
-        let endLine = min(source.lineStarts.count, lineInt + contextLines)
+        let lines = source.lines(around: location.line, context: contextLines)
 
         var text = String()
         text.reserveCapacity(
-            source.capacity(of: startLine...endLine) + (source.filename?.utf8.count ?? 0)
-                + message.capacity + columnInt + 96
+            source.capacity(of: lines) &+ (source.filename?.utf8.count ?? 0)
+                &+ message.capacity &+ columnInt &+ 96
         )
 
         text += "error: "
@@ -108,20 +106,18 @@ extension Diagnostic {
         }
         text += "\n   |\n"
 
-        for lineNum in (startLine...endLine) {
-            guard let lineContent = source.content(of: Text.Line.Number(UInt(lineNum))) else { continue }
-
+        for lineNum in lines {
             let number = "\(lineNum)"
             text += " "
             text.appendSpaces(3 - number.utf8.count)
             text += number
             text += "| "
-            text += lineContent
+            text += source.content(of: Text.Line.Number(lineNum))
             text += "\n"
 
-            if lineNum == lineInt {
+            if lineNum == location.line.underlying {
                 text += "   | "
-                text.appendSpaces(columnInt - 1)
+                text.appendSpaces(columnInt &- 1)
                 text += "^\n"
             }
         }
@@ -135,17 +131,14 @@ extension Diagnostic {
         location: Source.Location,
         source: File
     ) -> String {
-        guard let lineContent = source.content(of: location.line) else {
-            return formatCompact(message, location: location, source: source)
-        }
-
+        let lineContent = source.content(of: location.line)
         let columnInt = Int(bitPattern: location.column)
 
         var text = String()
-        text.reserveCapacity(lineContent.utf8.count + columnInt + message.capacity + 16)
+        text.reserveCapacity(lineContent.utf8.count &+ columnInt &+ message.capacity &+ 16)
         text += lineContent
         text += "\n"
-        text.appendSpaces(columnInt - 1)
+        text.appendSpaces(columnInt &- 1)
         text += "^ error: "
         message.append(to: &text)
         return text
@@ -157,16 +150,14 @@ extension Diagnostic {
         offset: Text.Position,
         source: File
     ) -> String {
-        let lineInt: Int = Int(location.line.underlying)
         let columnInt = Int(bitPattern: location.column)
-        let startLine = max(1, lineInt - 3)
-        let endLine = min(source.lineStarts.count, lineInt + 3)
+        let lines = source.lines(around: location.line, context: 3)
         let rule = "================================================================================"
 
         var text = String()
         text.reserveCapacity(
-            source.capacity(of: startLine...endLine) + (source.filename?.utf8.count ?? 0)
-                + message.capacity + columnInt + 3 * rule.utf8.count + 128
+            source.capacity(of: lines) &+ (source.filename?.utf8.count ?? 0)
+                &+ message.capacity &+ columnInt &+ 3 &* rule.utf8.count &+ 128
         )
 
         text += rule
@@ -191,18 +182,16 @@ extension Diagnostic {
         message.append(to: &text)
         text += "\n\n"
 
-        for lineNum in (startLine...endLine) {
-            guard let lineContent = source.content(of: Text.Line.Number(UInt(lineNum))) else { continue }
-
+        for lineNum in lines {
             let number = "\(lineNum)"
-            text += lineNum == lineInt ? ">>> " : "    "
+            text += lineNum == location.line.underlying ? ">>> " : "    "
             text += number
             text += ": "
-            text += lineContent
+            text += source.content(of: Text.Line.Number(lineNum))
             text += "\n"
 
-            if lineNum == lineInt {
-                text.appendSpaces(number.utf8.count + 5 + columnInt)
+            if lineNum == location.line.underlying {
+                text.appendSpaces(number.utf8.count &+ 5 &+ columnInt)
                 text += "^^^\n"
             }
         }
