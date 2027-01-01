@@ -29,35 +29,35 @@
   },
   {
     "place": "Sources/Diagnostic/Diagnostic.File.swift location unseen",
-    "digest": "ea06e653986f3199-026b2f19689febce",
+    "digest": "9a5c3affa9a570d9-026b2f19689febce",
     "claim": "safe",
     "reason": "The distance is the smaller of the offset asked and end, which is utf8.count, so it is a number of bytes from 0 to the count of the same view.",
     "writer": 10120
   },
   {
     "place": "Sources/Diagnostic/Diagnostic.File.swift location index",
-    "digest": "67117c71580f0398-026b2f19689febce",
+    "digest": "6e285d7cbe811e11-026b2f19689febce",
     "claim": "safe",
     "reason": "Both are indices of content.utf8. init(content:filename:) makes each range of lines from indices of the same content, which is a let, and target is made from content.utf8 in this function.",
     "writer": 10120
   },
   {
     "place": "Sources/Diagnostic/Diagnostic.File.swift location index",
-    "digest": "34ff373462dc0293-026b2f19689febce",
+    "digest": "d6d7ecf7f7e2673d-026b2f19689febce",
     "claim": "safe",
     "reason": "line is at least 1 and at most lines.count: init(content:filename:) always keeps one line or more, the first range starts at the start of the content, and no target lies before that, so the partition point is past the first line.",
     "writer": 10120
   },
   {
     "place": "Sources/Diagnostic/Diagnostic.File.swift content index",
-    "digest": "104fa56fb18633db-7c9cab96c9232dd7",
+    "digest": "37b5a0f75ce07b6b-7c9cab96c9232dd7",
     "claim": "safe",
     "reason": "Each range of lines is made by init(content:filename:) from indices of the same content, which is a let.",
     "writer": 10120
   },
   {
     "place": "Sources/Diagnostic/Diagnostic.File.swift content index",
-    "digest": "80e2af0c6aab19d2-7c9cab96c9232dd7",
+    "digest": "b1c1b3c7467de4c8-7c9cab96c9232dd7",
     "claim": "safe",
     "reason": "The number is 1 to lines.count. line(_:) tests it against 1 and last before the call; lines(around:context:) gives only numbers from 1 to last; the other caller, formatCaret, hands over the line of location(at:), which is a line of this file.",
     "writer": 10120
