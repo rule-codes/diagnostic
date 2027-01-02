@@ -124,7 +124,7 @@ extension `Diagnostic Tests`.`Diagnostic.File`.Location {
         #expect(source.location(at: offset) == Source.Location(fileID: "a.swift", line: line, column: column))
     }
 
-    @Test(arguments: [8, Text.Position(_unchecked: Ordinal(UInt(Int.max) + 1)), Text.Position(_unchecked: Ordinal(.max))])
+    @Test(arguments: [8, Text.Position(_unchecked: Ordinal(UInt(Int.max) + 1)), Text.Position(_unchecked: Ordinal.max)])
     func `an offset past the end is placed at the end`(_ offset: Text.Position) {
         let source = Diagnostic.File(content: "ab\n\ncd\n")
         #expect(source.location(at: offset) == Source.Location(fileID: "", line: 3, column: 4))
